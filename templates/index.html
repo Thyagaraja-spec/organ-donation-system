@@ -1,0 +1,376 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Secure Organ Donation Management System</title>
+<style>
+:root{--primary:#0078d7;--accent:#00a896;--muted:#f4f7fb}
+*{box-sizing:border-box}
+body{font-family:Segoe UI, Tahoma, Geneva, Verdana, sans-serif;
+  margin:0;background:linear-gradient(135deg,#a3b5bd,#3b789b)}
+.header{background:var(--primary);color:#fff;padding:18px 24px;display:flex;align-items:center;gap:12px}
+.header h1{margin:0;font-size:20px}
+.container{width:95%;max-width:1100px;margin:28px auto}
+.home-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:20px}
+.card{background:#fff;padding:22px;border-radius:12px;box-shadow:0 6px 20px rgba(10,20,40,.06);text-align:center;transition:transform .18s}
+.card:hover{transform:translateY(-6px)}
+.card img{width:64px;height:64px;object-fit:contain;margin-bottom:12px}
+.card h3{margin:6px 0;color:#024}
+.card p{color:#556}
+.button{display:inline-block;margin-top:12px;padding:10px 18px;border-radius:999px;background:var(--accent);color:#fff;border:none;cursor:pointer}
+.button.secondary{background:var(--primary)}
+.section{background:#fff;padding:20px;margin-top:24px;border-radius:12px}
+.grid-2{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.form-row{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:12px}
+input[type=text], input[type=number], input[type=email], select, input[type=password]{width:100%;padding:10px;border-radius:8px;border:1px solid #ddd}
+.btn-wide{padding:12px 20px;background:var(--primary);color:#fff;border:none;border-radius:8px;cursor:pointer}
+.table{width:100%;border-collapse:collapse;margin-top:12px}
+.table th{background:var(--primary);color:#fff;padding:10px}
+.table td{padding:10px;border:1px solid #eee;text-align:center}
+.actions button{margin:0 6px;padding:6px 10px;border-radius:6px;border:none;cursor:pointer}
+.success{background:#28a745;color:#fff;padding:8px;border-radius:8px;display:inline-block}
+.error{background:#dc3545;color:#fff;padding:8px;border-radius:8px;display:inline-block}
+.hidden{display:none}
+
+@media(max-width:700px){.form-row{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+
+<div class="header"><h1>Secure Organ Donation Management System — AES Encrypted</h1></div>
+
+<div class="container">
+
+  <!-- Homepage Cards -->
+  <div class="home-grid" id="home">
+    <div class="card">
+      <img src="/static/icons/donor.png">
+      <h3>Donor</h3>
+      <p>Register or view matches as a donor.</p>
+      <button class="button" onclick="showSection('donor')">Register / Login</button>
+    </div>
+
+    <div class="card">
+      <img src="/static/icons/recipient.png">
+      <h3>Recipient</h3>
+      <p>Register or view matches as a recipient.</p>
+      <button class="button" onclick="showSection('recipient')">Register / Login</button>
+    </div>
+
+    <div class="card">
+      <img src="/static/icons/hospital.png">
+      <h3>Hospital</h3>
+      <p>Hospital portal for verifying matches.</p>
+      <button class="button" onclick="showSection('adminLogin')">Hospital Login</button>
+    </div>
+
+    <div class="card">
+      <img src="/static/icons/admin.png">
+      <h3>Admin</h3>
+      <p>Admin dashboard — approve registrations & view charts.</p>
+      <button class="button secondary" onclick="showSection('adminLogin')">Admin Login</button>
+    </div>
+  </div>
+
+
+  <!-- Donor section -->
+  <div id="donor" class="section hidden">
+    <h2>Donor Registration</h2>
+    <form id="donorForm">
+      <div class="form-row">
+        <input name="name" placeholder="Full Name" required>
+        <input name="age" type="number" placeholder="Age" required>
+      </div>
+      <div class="form-row">
+        <select name="gender" required>
+          <option value="">Select Gender</option><option>Male</option><option>Female</option><option>Other</option>
+        </select>
+        <input name="phone" placeholder="Phone" required>
+      </div>
+      <div class="form-row">
+        <input name="email" type="email" placeholder="Email" required>
+        <input name="address" placeholder="Address" required>
+      </div>
+      <div class="form-row">
+        <select name="blood_group" required>
+          <option value="">Blood Group</option>
+          <option>A+</option><option>A-</option><option>B+</option><option>B-</option>
+          <option>AB+</option><option>AB-</option><option>O+</option><option>O-</option>
+        </select>
+
+        <select name="organ" required>
+          <option value="">Organ to Donate</option>
+          <option>Kidney</option><option>Liver</option><option>Heart</option>
+          <option>Lung</option><option>Pancreas</option><option>Cornea</option>
+          <option>Bone Marrow</option><option>Intestine</option>
+        </select>
+      </div>
+
+      <button class="btn-wide" type="submit">Submit Donor</button>
+    </form>
+    <div id="donorMsg"></div>
+  </div>
+
+
+  <!-- Recipient section -->
+  <div id="recipient" class="section hidden">
+    <h2>Recipient Registration</h2>
+    <form id="recipientForm">
+      <div class="form-row">
+        <input name="name" placeholder="Full Name" required>
+        <input name="age" type="number" placeholder="Age" required>
+      </div>
+
+      <div class="form-row">
+        <select name="gender" required>
+          <option value="">Select Gender</option><option>Male</option><option>Female</option><option>Other</option>
+        </select>
+        <input name="phone" placeholder="Phone" required>
+      </div>
+
+      <div class="form-row">
+        <input name="email" type="email" placeholder="Email" required>
+        <input name="address" placeholder="Address" required>
+      </div>
+
+      <div class="form-row">
+        <select name="blood_group" required>
+          <option value="">Blood Group</option>
+          <option>A+</option><option>A-</option><option>B+</option><option>B-</option>
+          <option>AB+</option><option>AB-</option><option>O+</option><option>O-</option>
+        </select>
+
+        <select name="organ_needed" required>
+          <option value="">Organ Needed</option>
+          <option>Kidney</option><option>Liver</option><option>Heart</option>
+          <option>Lung</option><option>Pancreas</option><option>Cornea</option>
+          <option>Bone Marrow</option><option>Intestine</option>
+        </select>
+      </div>
+
+      <button class="btn-wide" type="submit">Submit Recipient</button>
+    </form>
+    <div id="recipientMsg"></div>
+  </div>
+
+
+  <!-- Admin Login -->
+  <div id="adminLogin" class="section hidden">
+    <h2>Admin / Hospital Login</h2>
+    <form id="adminForm">
+      <div class="form-row">
+        <input name="username" placeholder="Username" required>
+        <input name="password" type="password" placeholder="Password" required>
+      </div>
+      <button class="btn-wide" type="submit">Login</button>
+    </form>
+    <div id="adminMsg"></div>
+  </div>
+
+
+  <!-- Admin Dashboard -->
+  <div id="adminDashboard" class="section hidden">
+    <h2>Admin Dashboard</h2>
+
+    <div style="margin-bottom:12px">
+      <button class="button secondary" onclick="showSection('adminDashboard')">Pending</button>
+      <button class="button" onclick="showSection('addAdmin')">Add Admin</button>
+      <button class="button" onclick="logout()">Logout</button>
+    </div>
+
+    <h3>Pending Donors</h3>
+    <table class="table" id="pendingDonorsTable"><thead>
+      <tr><th>Name</th><th>Age</th><th>Gender</th><th>Phone</th><th>Email</th><th>Address</th><th>Blood</th><th>Organ</th><th>Actions</th></tr>
+    </thead><tbody></tbody></table>
+
+    <h3 style="margin-top:18px">Pending Recipients</h3>
+    <table class="table" id="pendingRecipientsTable"><thead>
+      <tr><th>Name</th><th>Age</th><th>Gender</th><th>Phone</th><th>Email</th><th>Address</th><th>Blood</th><th>Organ Needed</th><th>Actions</th></tr>
+    </thead><tbody></tbody></table>
+
+    <h3 style="margin-top:18px">Matches</h3>
+    <table class="table" id="matchesTable"><thead>
+      <tr><th>Donor</th><th>Recipient</th><th>Organ</th><th>Blood</th></tr>
+    </thead><tbody></tbody></table>
+  </div>
+
+  <!-- Add Admin -->
+  <div id="addAdmin" class="section hidden">
+    <h2>Add Admin</h2>
+    <form id="addAdminForm">
+      <div class="form-row">
+        <input name="username" placeholder="Username" required>
+        <input name="password" type="password" placeholder="Password" required>
+      </div>
+      <button class="btn-wide" type="submit">Create Admin</button>
+    </form>
+    <div id="addAdminMsg"></div>
+  </div>
+
+</div>
+
+<!-- JavaScript -->
+<script>
+
+// Show section
+function showSection(id){
+  document.querySelectorAll('.section, #home').forEach(sec => sec.classList.add('hidden'));
+  document.getElementById(id).classList.remove('hidden');
+  window.scrollTo({top:0,behavior:'smooth'});
+}
+
+// Donor submit
+document.getElementById('donorForm').addEventListener('submit', async e=>{
+  e.preventDefault();
+  const res = await fetch('/register_donor',{
+    method:'POST',
+    headers:{'Content-Type':'application/json'},
+    body:JSON.stringify(Object.fromEntries(new FormData(e.target)))
+  });
+  const msg = await res.text();
+  document.getElementById('donorMsg').innerHTML = `<div class="success">${msg}</div>`;
+  e.target.reset();
+});
+
+// Recipient submit
+document.getElementById('recipientForm').addEventListener('submit', async e=>{
+  e.preventDefault();
+  const res = await fetch('/register_recipient',{
+    method:'POST',
+    headers:{'Content-Type':'application/json'},
+    body:JSON.stringify(Object.fromEntries(new FormData(e.target)))
+  });
+  const msg = await res.text();
+  document.getElementById('recipientMsg').innerHTML = `<div class="success">${msg}</div>`;
+  e.target.reset();
+});
+
+// Admin login
+document.getElementById('adminForm').addEventListener('submit', async e=>{
+  e.preventDefault();
+  const res = await fetch('/admin_login',{
+    method:'POST',
+    headers:{'Content-Type':'application/json'},
+    body:JSON.stringify(Object.fromEntries(new FormData(e.target)))
+  });
+  const result = await res.json();
+
+  if(result.success){
+    document.getElementById('adminMsg').innerHTML = `<div class="success">Login successful</div>`;
+    showSection('adminDashboard');
+    loadPendingDonors();
+    loadPendingRecipients();
+    loadMatches();
+  } else {
+    document.getElementById('adminMsg').innerHTML = `<div class="error">${result.message}</div>`;
+  }
+});
+
+// Add admin
+document.getElementById('addAdminForm').addEventListener('submit', async e=>{
+  e.preventDefault();
+  const res = await fetch('/add_admin',{
+    method:'POST',
+    headers:{'Content-Type':'application/json'},
+    body:JSON.stringify(Object.fromEntries(new FormData(e.target)))
+  });
+  const result = await res.json();
+  document.getElementById('addAdminMsg').innerHTML = 
+    result.success ? `<div class="success">${result.message}</div>` :
+                      `<div class="error">${result.message}</div>`;
+  e.target.reset();
+});
+
+// Load pending donors
+async function loadPendingDonors(){
+  const res = await fetch('/get_pending_donors');
+  const data = await res.json();
+  const tbody = document.querySelector('#pendingDonorsTable tbody');
+
+  tbody.innerHTML = data.length ? 
+    data.map(d=>`
+      <tr>
+        <td>${d.name}</td><td>${d.age}</td><td>${d.gender}</td>
+        <td>${d.phone}</td><td>${d.email}</td><td>${d.address}</td>
+        <td>${d.blood_group}</td><td>${d.organ}</td>
+        <td class="actions">
+          <button onclick="approveDonor('${d._id}')">✅</button>
+          <button onclick="rejectDonor('${d._id}')">❌</button>
+        </td>
+      </tr>
+    `).join('') :
+    `<tr><td colspan="9">No pending donors</td></tr>`;
+}
+
+async function approveDonor(id){
+  await fetch(`/approve_donor/${id}`,{method:'POST'});
+  loadPendingDonors();
+}
+async function rejectDonor(id){
+  await fetch(`/reject_donor/${id}`,{method:'DELETE'});
+  loadPendingDonors();
+}
+
+// Load pending recipients
+async function loadPendingRecipients(){
+  const res = await fetch('/get_pending_recipients');
+  const data = await res.json();
+  const tbody = document.querySelector('#pendingRecipientsTable tbody');
+
+  tbody.innerHTML = data.length ? 
+    data.map(r=>`
+      <tr>
+        <td>${r.name}</td><td>${r.age}</td><td>${r.gender}</td>
+        <td>${r.phone}</td><td>${r.email}</td><td>${r.address}</td>
+        <td>${r.blood_group}</td><td>${r.organ_needed}</td>
+        <td class="actions">
+          <button onclick="approveRecipient('${r._id}')">✅</button>
+          <button onclick="rejectRecipient('${r._id}')">❌</button>
+        </td>
+      </tr>
+    `).join('') :
+    `<tr><td colspan="9">No pending recipients</td></tr>`;
+}
+
+async function approveRecipient(id){
+  await fetch(`/approve_recipient/${id}`,{method:'POST'});
+  loadPendingRecipients();
+}
+async function rejectRecipient(id){
+  await fetch(`/reject_recipient/${id}`,{method:'DELETE'});
+  loadPendingRecipients();
+}
+
+// Load matches
+async function loadMatches(){
+  const res = await fetch('/get_matches');
+  const data = await res.json();
+  const tbody = document.querySelector('#matchesTable tbody');
+
+  tbody.innerHTML = data.length ?
+    data.map(m=>`
+      <tr>
+        <td>${m.donor}</td><td>${m.recipient}</td>
+        <td>${m.organ}</td><td>${m.blood_group}</td>
+      </tr>
+    `).join('') :
+    `<tr><td colspan="4">No matches</td></tr>`;
+}
+
+// Logout
+async function logout(){
+  await fetch('/logout');
+  showSection('home');
+}
+
+// Auto refresh matches every 5s
+setInterval(()=>{
+  if(!document.getElementById('adminDashboard').classList.contains('hidden')){
+    loadMatches();
+  }
+},5000);
+
+</script>
+</body>
+</html>
